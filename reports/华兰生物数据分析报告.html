@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>华兰生物数据分析报告</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --primary-light: #2e86c1;
+            --secondary: #27ae60;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #e0e6ed;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        
+        /* ===== 封面 ===== */
+        .cover {
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 50%, #5dade2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cover::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 80%;
+            height: 200%;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            transform: rotate(15deg);
+        }
+        
+        .cover::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -20%;
+            width: 60%;
+            height: 150%;
+            background: rgba(255,255,255,0.03);
+            border-radius: 50%;
+            transform: rotate(-10deg);
+        }
+        
+        .cover-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 24px;
+            border-radius: 30px;
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .cover h1 {
+            font-size: 56px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .cover-subtitle {
+            font-size: 24px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        
+        .cover-info {
+            font-size: 16px;
+            opacity: 0.7;
+            margin-top: 40px;
+        }
+        
+        .cover-decoration {
+            position: absolute;
+            bottom: 40px;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .cover-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        .cover-dot:nth-child(2) { animation-delay: 0.3s; }
+        .cover-dot:nth-child(3) { animation-delay: 0.6s; }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+        
+        /* ===== 导航栏 ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 18px;
+        }
+        
+        .navbar-links {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .navbar-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+            position: relative;
+        }
+        
+        .navbar-links a:hover {
+            color: var(--primary);
+        }
+        
+        .navbar-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+        
+        .navbar-links a:hover::after {
+            width: 100%;
+        }
+        
+        /* ===== 目录页 ===== */
+        .toc-page {
+            padding: 100px 60px 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-size: 36px;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-title .line {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), transparent);
+        }
+        
+        .section-desc {
+            color: var(--text-light);
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+        
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .toc-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .toc-item:hover {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transform: translateY(-3px);
+            border-color: var(--primary-light);
+        }
+        
+        .toc-num {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .toc-info h3 {
+            font-size: 16px;
+            margin-bottom: 4px;
+            color: var(--text);
+        }
+        
+        .toc-info p {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+        
+        .toc-tag {
+            background: #e8f4f8;
+            color: var(--primary);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+        
+        /* ===== 题目详情页 ===== */
+        .question-page {
+            padding: 80px 60px 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .question-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .question-header::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+        
+        .question-num {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .question-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .question-chart-type {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .question-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px 40px;
+            margin-bottom: 25px;
+        }
+        
+        .question-section h3 {
+            font-size: 20px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .question-section h3 .icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .question-section p {
+            color: var(--text-light);
+            line-height: 2;
+            font-size: 15px;
+        }
+        
+        .chart-container {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .chart-container img {
+            max-width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .conclusion-box {
+            background: linear-gradient(135deg, #f0f7ff, #e8f4f8);
+            border-left: 4px solid var(--primary);
+            padding: 25px 30px;
+            border-radius: 0 12px 12px 0;
+            margin-top: 20px;
+        }
+        
+        .conclusion-box h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .conclusion-box p {
+            color: var(--text);
+            line-height: 2;
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, #ffeaa7 0%, #ffeaa7 100%);
+            background-repeat: no-repeat;
+            background-size: 100% 40%;
+            background-position: 0 88%;
+            padding: 0 4px;
+            font-weight: 600;
+        }
+        
+        /* ===== 数据表格 ===== */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+        
+        .data-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px 16px;
+            text-align: left;
+        }
+        
+        .data-table td {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .data-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .data-table tr:hover {
+            background: #eef2f7;
+        }
+        
+        /* ===== 总结页 ===== */
+        .summary-page {
+            padding: 80px 60px 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .summary-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .summary-card:hover {
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            transform: translateY(-5px);
+        }
+        
+        .summary-card .icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 20px;
+        }
+        
+        .summary-card h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+        
+        .summary-card p {
+            color: var(--text-light);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        
+        .summary-chart {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .summary-chart img {
+            max-width: 100%;
+            border-radius: 12px;
+        }
+        
+        /* ===== 页脚 ===== */
+        .footer {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            margin-top: 60px;
+        }
+        
+        .footer p {
+            opacity: 0.8;
+            font-size: 14px;
+        }
+        
+        /* ===== 动画 ===== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        /* ===== 回到顶部 ===== */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            text-decoration: none;
+            font-size: 20px;
+        }
+        
+        .back-to-top:hover {
+            background: var(--primary-light);
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+    <!-- 封面 -->
+    <div class="cover" id="cover">
+        <div class="cover-badge">ENTERPRISE ANALYTICS REPORT</div>
+        <h1>华兰生物数据分析报告</h1>
+        <div class="cover-subtitle">2024年度生产 · 销售 · 研发 · 运营全维度分析</div>
+        <div class="cover-info">基于Python + Pandas + Matplotlib 可视化分析 | 覆盖10种核心图表类型</div>
+        <div class="cover-decoration">
+            <div class="cover-dot"></div>
+            <div class="cover-dot"></div>
+            <div class="cover-dot"></div>
+        </div>
+    </div>
+
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-brand">华兰生物 · 数据分析报告</div>
+        <div class="navbar-links">
+            <a href="#toc">目录</a>
+            <a href="#q1">第1题</a>
+            <a href="#q2">第2题</a>
+            <a href="#q3">第3题</a>
+            <a href="#q4">第4题</a>
+            <a href="#q5">第5题</a>
+            <a href="#q6">第6题</a>
+            <a href="#q7">第7题</a>
+            <a href="#q8">第8题</a>
+            <a href="#q9">第9题</a>
+            <a href="#q10">第10题</a>
+            <a href="#summary">总结</a>
+        </div>
+    </nav>
+
+    <!-- 目录 -->
+    <div class="toc-page" id="toc">
+        <h2 class="section-title">
+            <span>报告目录</span>
+            <span class="line"></span>
+        </h2>
+        <p class="section-desc">本报告基于华兰生物2024年度生产运营数据，运用10种核心图表类型进行全方位数据分析</p>
+        
+        <div class="toc-grid">
+            <a href="#q1" class="toc-item">
+                <div class="toc-num">01</div>
+                <div class="toc-info">
+                    <h3>月度疫苗产量趋势分析</h3>
+                    <p>折线图 · 四价流感/乙肝/狂犬病疫苗月度产量趋势</p>
+                </div>
+                <span class="toc-tag">折线图</span>
+            </a>
+            <a href="#q2" class="toc-item">
+                <div class="toc-num">02</div>
+                <div class="toc-info">
+                    <h3>血液制品季度销量分析</h3>
+                    <p>分组柱状图 · 白蛋白/免疫球蛋白季度销量对比</p>
+                </div>
+                <span class="toc-tag">柱状图</span>
+            </a>
+            <a href="#q3" class="toc-item">
+                <div class="toc-num">03</div>
+                <div class="toc-info">
+                    <h3>研发经费占比分析</h3>
+                    <p>饼图 · 疫苗/血液/诊断试剂研发经费分布</p>
+                </div>
+                <span class="toc-tag">饼图</span>
+            </a>
+            <a href="#q4" class="toc-item">
+                <div class="toc-num">04</div>
+                <div class="toc-info">
+                    <h3>药品批次合格率分布</h3>
+                    <p>直方图 · 各车间疫苗批次合格率频率分布</p>
+                </div>
+                <span class="toc-tag">直方图</span>
+            </a>
+            <a href="#q5" class="toc-item">
+                <div class="toc-num">05</div>
+                <div class="toc-info">
+                    <h3>研发投入与营收相关性</h3>
+                    <p>散点图+趋势线 · 研发经费与年度营收关系</p>
+                </div>
+                <span class="toc-tag">散点图</span>
+            </a>
+            <a href="#q6" class="toc-item">
+                <div class="toc-num">06</div>
+                <div class="toc-info">
+                    <h3>各省份配送时效分析</h3>
+                    <p>箱线图 · 华北/华东/华南/西南配送时效分布</p>
+                </div>
+                <span class="toc-tag">箱线图</span>
+            </a>
+            <a href="#q7" class="toc-item">
+                <div class="toc-num">07</div>
+                <div class="toc-info">
+                    <h3>产品季度营收矩阵</h3>
+                    <p>热力图 · 多产品季度营收交叉分析</p>
+                </div>
+                <span class="toc-tag">热力图</span>
+            </a>
+            <a href="#q8" class="toc-item">
+                <div class="toc-num">08</div>
+                <div class="toc-info">
+                    <h3>企业核心指标对比</h3>
+                    <p>雷达图 · 华兰/天坛/科兴五维度核心指标</p>
+                </div>
+                <span class="toc-tag">雷达图</span>
+            </a>
+            <a href="#q9" class="toc-item">
+                <div class="toc-num">09</div>
+                <div class="toc-info">
+                    <h3>产量与单位成本分析</h3>
+                    <p>组合图 · 双Y轴展示产量与成本趋势</p>
+                </div>
+                <span class="toc-tag">组合图</span>
+            </a>
+            <a href="#q10" class="toc-item">
+                <div class="toc-num">10</div>
+                <div class="toc-info">
+                    <h3>血液制品月度库存变化</h3>
+                    <p>面积图 · 堆叠面积图展示库存结构变化</p>
+                </div>
+                <span class="toc-tag">面积图</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== 第1题 ===== -->
+    <div class="question-page" id="q1">
+        <div class="question-header">
+            <div class="question-num">QUESTION 01</div>
+            <div class="question-title">月度疫苗产量趋势分析</div>
+            <span class="question-chart-type">折线图</span>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">BG</span>业务背景</h3>
+            <p>华兰生物2024年各生产车间、各批次疫苗产量统计，分析三类核心疫苗（四价流感、乙肝、人用狂犬病）的月度产量趋势及季节性波动规律。流感疫苗在冬春季节需求激增，乙肝疫苗需求相对稳定，狂犬病疫苗受季节性影响较小。</p>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CH</span>图表分析</h3>
+            <div class="chart-container">
+                <img src="q1_月度疫苗产量折线图.png" alt="月度疫苗产量趋势折线图">
+            </div>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CL</span>分析结论</h3>
+            <div class="conclusion-box">
+                <h4>📊 业务洞察</h4>
+                <p>四价流感疫苗呈现明显的<span class="highlight">季节性波动</span>，1月产量最高（120万支），2月受春节影响产量降至108万支，4-5月达到春夏季峰值（150万支），符合流感疫苗接种的季节性规律。乙肝疫苗全年产量保持<span class="highlight">相对平稳</span>（120-128万支），生产节奏稳定。人用狂犬病疫苗产量波动较小（57-66万支），建议生产部门根据流感疫苗的季节性需求提前制定<span class="highlight">弹性排产计划</span>。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 第2题 ===== -->
+    <div class="question-page" id="q2">
+        <div class="question-header">
+            <div class="question-num">QUESTION 02</div>
+            <div class="question-title">血液制品季度销量分析</div>
+            <span class="question-chart-type">分组柱状图</span>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">BG</span>业务背景</h3>
+            <p>华兰生物2024年各季度血液制品（人血白蛋白、静注人免疫球蛋白）的销售情况统计，对比两类核心产品在各季度的销售表现及变化趋势。</p>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CH</span>图表分析</h3>
+            <div class="chart-container">
+                <img src="q2_季度销量柱状图.png" alt="血液制品季度销量柱状图">
+            </div>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CL</span>分析结论</h3>
+            <div class="conclusion-box">
+                <h4>📊 业务洞察</h4>
+                <p>人血白蛋白全年销量呈<span class="highlight">逐季递增</span>趋势，从Q1的120万瓶增至Q4的160万瓶，Q4增长最为显著（环比增长14.3%）。静注人免疫球蛋白Q2销量最高（100万瓶），Q4销量最低（75万瓶），可能受冬季流感高发期免疫球蛋白需求转移影响。建议销售部门在<span class="highlight">Q4加大白蛋白促销力度</span>，同时关注Q2免疫球蛋白的销售峰值期备货。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 第3题 ===== -->
+    <div class="question-page" id="q3">
+        <div class="question-header">
+            <div class="question-num">QUESTION 03</div>
+            <div class="question-title">研发经费占比分析</div>
+            <span class="question-chart-type">饼图</span>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">BG</span>业务背景</h3>
+            <p>华兰生物2024年研发经费投入按产品线（疫苗、血液制品、诊断试剂）分类统计，分析各业务板块的研发资源分配比例及合理性。</p>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CH</span>图表分析</h3>
+            <div class="chart-container">
+                <img src="q3_研发经费饼图.png" alt="研发经费占比饼图">
+            </div>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CL</span>分析结论</h3>
+            <div class="conclusion-box">
+                <h4>📊 业务洞察</h4>
+                <p>疫苗研发占据<span class="highlight">最大份额（52%，1.56亿元）</span>，符合华兰生物作为疫苗龙头企业的战略定位。血液制品研发占比28%（8400万元），诊断试剂研发占比20%（6000万元）。疫苗研发的高投入支撑了四价流感疫苗等核心产品的技术迭代，建议继续加大<span class="highlight">mRNA疫苗等前沿技术</span>的研发投入，同时关注血液制品领域的新适应症开发。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 第4题 ===== -->
+    <div class="question-page" id="q4">
+        <div class="question-header">
+            <div class="question-num">QUESTION 04</div>
+            <div class="question-title">药品批次合格率分布</div>
+            <span class="question-chart-type">直方图</span>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">BG</span>业务背景</h3>
+            <p>华兰生物2024年各生产车间疫苗批次质量检测结果统计，分析各车间疫苗批次合格率分布及差异，评估生产质量管理体系的有效性。</p>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CH</span>图表分析</h3>
+            <div class="chart-container">
+                <img src="q4_合格率直方图.png" alt="药品批次合格率分布直方图">
+            </div>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CL</span>分析结论</h3>
+            <div class="conclusion-box">
+                <h4>📊 业务洞察</h4>
+                <p>所有车间疫苗批次合格率集中在<span class="highlight">96.5%-98.5%</span>区间，分布呈现近似正态分布。合格率峰值出现在97.5%区间（12个批次），表明整体质量控制水平较高。二车间合格率波动范围较大（95.8%-98.9%），建议对该车间进行<span class="highlight">生产工艺优化</span>。各车间合格率均高于95%的行业标准，质量管理体系运行有效。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 第5题 ===== -->
+    <div class="question-page" id="q5">
+        <div class="question-header">
+            <div class="question-num">QUESTION 05</div>
+            <div class="question-title">研发投入与营收相关性</div>
+            <span class="question-chart-type">散点图 + 趋势线</span>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">BG</span>业务背景</h3>
+            <p>华兰生物2019-2024年研发投入与年度营业收入的关联性分析，评估研发投入对营收增长的驱动效应，为未来研发预算制定提供数据支撑。</p>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CH</span>图表分析</h3>
+            <div class="chart-container">
+                <img src="q5_研发投入营收相关性图.png" alt="研发投入营收散点图">
+            </div>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CL</span>分析结论</h3>
+            <div class="conclusion-box">
+                <h4>📊 业务洞察</h4>
+                <p>研发投入与年度营收呈现<span class="highlight">显著正相关关系</span>（R²=0.96，相关系数r=0.98），回归方程为：营收 = 3.18 × 研发投入 + 1.92。2019-2024年研发投入从1.5亿元增至3.0亿元，同期营收从6.5亿元增长至12.5亿元。每增加1元研发投入，平均带来约3.18元营收增长，建议管理层持续加大<span class="highlight">研发预算投入</span>，保持技术领先优势。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 第6题 ===== -->
+    <div class="question-page" id="q6">
+        <div class="question-header">
+            <div class="question-num">QUESTION 06</div>
+            <div class="question-title">各省份配送时效分析</div>
+            <span class="question-chart-type">箱线图</span>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">BG</span>业务背景</h3>
+            <p>华兰生物2024年各销售大区（华北、华东、华南、西南）疫苗配送时效统计，分析不同区域配送时效的分布特征、异常值及物流优化方向。</p>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CH</span>图表分析</h3>
+            <div class="chart-container">
+                <img src="q6_省份配送时效箱线图.png" alt="省份配送时效箱线图">
+            </div>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CL</span>分析结论</h3>
+            <div class="conclusion-box">
+                <h4>📊 业务洞察</h4>
+                <p>华南地区配送时效最优（中位数2.5天，IQR=1.0天），<span class="highlight">华东地区配送效率最高</span>（中位数2.0天，极差仅3.0天）。西南地区存在异常值（最大8.0天），需优化物流路线。华北地区配送时效波动最大（极差6.0天），建议增加区域配送中心。四个区域平均配送时效约3.0天，整体符合冷链疫苗<span class="highlight">72小时配送要求</span>。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 第7题 ===== -->
+    <div class="question-page" id="q7">
+        <div class="question-header">
+            <div class="question-num">QUESTION 07</div>
+            <div class="question-title">产品季度营收矩阵</div>
+            <span class="question-chart-type">热力图</span>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">BG</span>业务背景</h3>
+            <p>华兰生物2024年四大核心产品线（四价流感、乙肝、狂犬病、免疫球蛋白）在各季度的营收贡献分析，识别高价值产品和高增长季度。</p>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CH</span>图表分析</h3>
+            <div class="chart-container">
+                <img src="q7_营收热力图.png" alt="产品季度营收热力图">
+            </div>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CL</span>分析结论</h3>
+            <div class="conclusion-box">
+                <h4>📊 业务洞察</h4>
+                <p>四价流感疫苗Q4营收最高（5.2亿元），<span class="highlight">Q4为全年销售旺季</span>。免疫球蛋白Q1和Q3营收较高（2.8亿和2.5亿元），呈现双峰特征。狂犬病疫苗各季度营收相对均衡（1.5-1.8亿元），全年营收占比最大（6.7亿元）。建议Q4重点保障<span class="highlight">流感疫苗产能</span>，Q1/Q3加强免疫球蛋白营销投入。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 第8题 ===== -->
+    <div class="question-page" id="q8">
+        <div class="question-header">
+            <div class="question-num">QUESTION 08</div>
+            <div class="question-title">企业核心指标对比</div>
+            <span class="question-chart-type">雷达图</span>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">BG</span>业务背景</h3>
+            <p>华兰生物与天坛生物、科兴控股在营收规模、研发投入、市场份额、毛利率、产能利用率五个核心维度的竞争力对比，评估行业竞争地位。</p>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CH</span>图表分析</h3>
+            <div class="chart-container">
+                <img src="q8_企业指标雷达图.png" alt="企业核心指标雷达图">
+            </div>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CL</span>分析结论</h3>
+            <div class="conclusion-box">
+                <h4>📊 业务洞察</h4>
+                <p>科兴控股在<span class="highlight">营收规模（95分）和市场份额（92分）</span>方面领先，天坛生物在毛利率（90分）表现最优。华兰生物在研发投入（85分）和产能利用率（80分）方面具有相对优势，但营收规模仅为科兴的40%。建议华兰生物通过<span class="highlight">产品多元化和市场下沉</span>策略提升营收规模，缩小与行业龙头的差距。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 第9题 ===== -->
+    <div class="question-page" id="q9">
+        <div class="question-header">
+            <div class="question-num">QUESTION 09</div>
+            <div class="question-title">产量与单位成本分析</div>
+            <span class="question-chart-type">组合图（双Y轴）</span>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">BG</span>业务背景</h3>
+            <p>华兰生物2024年各季度疫苗总产量与单位生产成本的变化趋势分析，评估规模效应对成本控制的影响，优化生产排产策略。</p>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CH</span>图表分析</h3>
+            <div class="chart-container">
+                <img src="q9_产量成本组合图.png" alt="产量成本组合图">
+            </div>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CL</span>分析结论</h3>
+            <div class="conclusion-box">
+                <h4>📊 业务洞察</h4>
+                <p>Q1产量最低（286万支）但单位成本最高（18.5元），<span class="highlight">规模效应显著</span>。Q4产量最高（376万支）单位成本降至12.5元，降幅达32%。产量每增加100万支，单位成本平均下降约2.5元。建议在Q4和Q2等高产量季度<span class="highlight">集中排产</span>，以充分发挥规模效应降低生产成本。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 第10题 ===== -->
+    <div class="question-page" id="q10">
+        <div class="question-header">
+            <div class="question-num">QUESTION 10</div>
+            <div class="question-title">血液制品月度库存变化</div>
+            <span class="question-chart-type">堆叠面积图</span>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">BG</span>业务背景</h3>
+            <p>华兰生物2024年各月血液制品（白蛋白、免疫球蛋白、凝血因子）库存量变化趋势分析，评估库存结构合理性及供应链管理效率。</p>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CH</span>图表分析</h3>
+            <div class="chart-container">
+                <img src="q10_库存面积图.png" alt="血液制品库存面积图">
+            </div>
+        </div>
+
+        <div class="question-section">
+            <h3><span class="icon">CL</span>分析结论</h3>
+            <div class="conclusion-box">
+                <h4>📊 业务洞察</h4>
+                <p>白蛋白库存全年占比最高（50%-52%），<span class="highlight">库存结构保持稳定</span>。免疫球蛋白库存Q3最低（190万瓶），Q4回升至250万瓶，与Q2销售峰值后的补库周期吻合。凝血因子库存全年增长40%（180万→300万瓶），建议关注<span class="highlight">凝血因子的周转效率</span>。总库存Q4达670万瓶峰值，需优化库存周转天数。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 总结页 ===== -->
+    <div class="summary-page" id="summary">
+        <h2 class="section-title">
+            <span>分析总结</span>
+            <span class="line"></span>
+        </h2>
+        <p class="section-desc">基于10种核心图表类型的全面分析，提炼华兰生物2024年度运营核心洞察</p>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="icon">📈</div>
+                <h3>生产洞察</h3>
+                <p>流感疫苗呈现显著季节性，Q4产量峰值达376万支；规模效应显著，产量每增100万支单位成本下降2.5元</p>
+            </div>
+            <div class="summary-card">
+                <div class="icon">💰</div>
+                <h3>销售洞察</h3>
+                <p>Q4为全年销售旺季（流感疫苗5.2亿元）；白蛋白销量逐季递增，Q4环比增14.3%</p>
+            </div>
+            <div class="summary-card">
+                <div class="icon">🔬</div>
+                <h3>研发洞察</h3>
+                <p>疫苗研发占比52%（1.56亿元），研发投入与营收高度正相关（r=0.98），每1元研发带来3.18元营收</p>
+            </div>
+            <div class="summary-card">
+                <div class="icon">🚚</div>
+                <h3>物流洞察</h3>
+                <p>华东配送最优（2.0天中位数），华北波动最大（极差6.0天），西南存在异常值（8.0天）</p>
+            </div>
+            <div class="summary-card">
+                <div class="icon">🏆</div>
+                <h3>竞争洞察</h3>
+                <p>华兰在研发（85分）和产能（80分）具优势，但营收规模仅为科兴40%，需加速市场拓展</p>
+            </div>
+            <div class="summary-card">
+                <div class="icon">📦</div>
+                <h3>库存洞察</h3>
+                <p>白蛋白库存占比50%+，凝血因子库存增长40%需关注周转，总库存Q4达670万瓶峰值</p>
+            </div>
+        </div>
+
+        
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+        <p>华兰生物数据分析报告 | 基于 Python + Pandas + Matplotlib 生成</p>
+        <p>2024年度生产 · 销售 · 研发 · 运营全维度分析</p>
+    </div>
+
+    <!-- 回到顶部 -->
+    <a href="#cover" class="back-to-top">↑</a>
+</body>
+</html>
